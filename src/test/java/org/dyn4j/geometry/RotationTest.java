@@ -208,8 +208,8 @@ public class RotationTest {
 	public void get() {
 		Rotation r = new Rotation(1.5);
 		
-		TestCase.assertEquals(Math.cos(1.5), r.getCost());
-		TestCase.assertEquals(Math.sin(1.5), r.getSint());
+		TestCase.assertEquals(StrictMath.cos(1.5), r.getCost());
+		TestCase.assertEquals(StrictMath.sin(1.5), r.getSint());
 	}
 
 	/**
