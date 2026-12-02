@@ -45,10 +45,10 @@ public class AVLTree<E extends Comparable<E>> implements BinarySearchTree<E>, It
 	private static final double GOLDEN_RATIO = (1.0 + StrictMath.sqrt(5.0)) / 2.0;
 	
 	/** log base 2 to assist with calculations */
-	private static final double LOG_BASE2 = StrictMath.log(2);
+	private static final double LOG_BASE2 = DeterministicMath.log(2);
 	
 	/** log2(golden ratio) */
-	private static final double LOG_BASE2_GOLDEN_RATIO = StrictMath.log(GOLDEN_RATIO) / LOG_BASE2;
+	private static final double LOG_BASE2_GOLDEN_RATIO = DeterministicMath.log(GOLDEN_RATIO) / LOG_BASE2;
 	
 	/** inverse log2(golden ratio) */
 	private static final double INV_LOG_BASE2_GOLDEN_RATIO = 1.0 / LOG_BASE2_GOLDEN_RATIO;
@@ -320,7 +320,7 @@ public class AVLTree<E extends Comparable<E>> implements BinarySearchTree<E>, It
 			return true;
 		
 		// https://www.cs.umd.edu/class/fall2019/cmsc420-0201/Lects/lect05-avl.pdf
-		double log2Size = StrictMath.log(this.size) / LOG_BASE2;
+		double log2Size = DeterministicMath.log(this.size) / LOG_BASE2;
 		double log2GoldenRatio = INV_LOG_BASE2_GOLDEN_RATIO;
 		double maxHeight = log2Size * log2GoldenRatio;
 
@@ -961,7 +961,7 @@ public class AVLTree<E extends Comparable<E>> implements BinarySearchTree<E>, It
 		// create a complete tree in row/column form
 		Object[][] completeTree = new Object[height][];
 		for (int r = 0; r < height; r++) {
-			int n = (int)StrictMath.pow(2, r);
+			int n = (int)DeterministicMath.pow(2, r);
 			completeTree[r] = new Object[n];
 		}
 		
@@ -977,7 +977,7 @@ public class AVLTree<E extends Comparable<E>> implements BinarySearchTree<E>, It
 		
 		for (int r = 0; r < completeTree.length; r++) {
 			Object[] tr = completeTree[r];
-			int offset = (int)StrictMath.pow(2, height - r - 1) - 1;
+			int offset = (int)DeterministicMath.pow(2, height - r - 1) - 1;
 			
 			// print the offset
 			for (int j = 0; j < offset; j++)

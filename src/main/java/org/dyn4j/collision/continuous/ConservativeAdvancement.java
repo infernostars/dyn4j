@@ -24,6 +24,8 @@
  */
 package org.dyn4j.collision.continuous;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.Epsilon;
 import org.dyn4j.collision.narrowphase.DistanceDetector;
 import org.dyn4j.collision.narrowphase.Gjk;
@@ -47,7 +49,7 @@ import org.dyn4j.geometry.Vector2;
  */
 public class ConservativeAdvancement implements TimeOfImpactDetector {
 	/** The default distance epsilon */
-	public static final double DEFAULT_DISTANCE_EPSILON = StrictMath.cbrt(Epsilon.E);
+	public static final double DEFAULT_DISTANCE_EPSILON = DeterministicMath.cbrt(Epsilon.E);
 	
 	/** The default maximum number of iterations */
 	public static final int DEFAULT_MAX_ITERATIONS = 30;

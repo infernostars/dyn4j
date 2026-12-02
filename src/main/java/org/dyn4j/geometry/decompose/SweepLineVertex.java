@@ -77,7 +77,11 @@ final class SweepLineVertex implements Comparable<SweepLineVertex> {
 		double diff = q.y - p.y;
 		if (diff == 0.0) {
 			// if the difference is near equal then compare the x values
-			return (int) StrictMath.signum(p.x - q.x);
+			int cmp = (int) StrictMath.signum(p.x - q.x);
+			if (cmp != 0) {
+				return cmp;
+			}
+			return Integer.compare(this.index, other.index);
 		} else {
 			return (int) StrictMath.signum(diff);
 		}

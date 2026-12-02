@@ -651,7 +651,8 @@ public class DeterminismTest {
 
 	/**
 	 * Source-level guardrail ensuring no non-strict {@code java.lang.Math} calls
-	 * are reintroduced into {@code src/main/java/org/dyn4j}.
+	 * or host-delegated {@code StrictMath} transcendental calls are reintroduced
+	 * into {@code src/main/java/org/dyn4j}.
 	 */
 	@Test
 	public void noNonStrictMathInDyn4jSources() throws IOException {
@@ -662,6 +663,7 @@ public class DeterminismTest {
 
 		Pattern commentOrString = Pattern.compile("//[^\\n]*|/\\*[\\s\\S]*?\\*/|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'");
 		Pattern nonStrictMath = Pattern.compile("\\b(?<!Strict)Math\\.");
+		Pattern hostTranscendental = Pattern.compile("\\bStrictMath\\.(sin|cos|tan|asin|acos|atan|atan2|cbrt|log|log10|log1p|exp|expm1|pow|sinh|cosh|tanh|hypot)\\b");
 		List<String> violations = new ArrayList<String>();
 
 		Files.walk(dyn4jRoot)
@@ -670,15 +672,17 @@ public class DeterminismTest {
 					try {
 						String content = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
 						String codeOnly = commentOrString.matcher(content).replaceAll(" ");
-						Matcher m = nonStrictMath.matcher(codeOnly);
-						if (m.find()) {
-							violations.add(p.toString());
+						if (nonStrictMath.matcher(codeOnly).find()) {
+							violations.add("Math.* in " + p);
+						}
+						if (hostTranscendental.matcher(codeOnly).find()) {
+							violations.add("StrictMath.<transcendental> in " + p);
 						}
 					} catch (IOException e) {
 						throw new RuntimeException(e);
 					}
 				});
 
-		assertTrue("Found non-strict Math.* calls in: " + violations, violations.isEmpty());
+		assertTrue("Found non-deterministic math calls: " + violations, violations.isEmpty());
 	}
 }

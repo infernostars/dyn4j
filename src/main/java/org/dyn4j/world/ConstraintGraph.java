@@ -24,6 +24,8 @@
  */
 package org.dyn4j.world;
 
+import org.dyn4j.DeterministicMath;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -92,7 +94,7 @@ public final class ConstraintGraph<T extends PhysicsBody> {
 		if (initialJointCount <= 0) initialJointCount = 16;
 		
 		int contactConstraintCount = Collisions.getEstimatedCollisionPairs(initialBodyCount);
-		int stackSize = StrictMath.max((int)StrictMath.log(initialBodyCount), 8);
+		int stackSize = StrictMath.max((int)DeterministicMath.log(initialBodyCount), 8);
 		int totalSize = StrictMath.max(initialBodyCount + initialJointCount + contactConstraintCount, 64);
 		
 		this.graph = new LinkedHashMap<T, ConstraintGraphNode<T>>(initialBodyCount);

@@ -311,7 +311,7 @@ public final class Visvalingam extends VertexClusterReduction implements Simplif
 			} else if (diff > 0) {
 				return 1;
 			}
-			return 0;
+			return Integer.compare(this.index, o.index);
 		}
 		
 		/* (non-Javadoc)

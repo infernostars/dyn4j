@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.Copyable;
 import org.dyn4j.Epsilon;
 
@@ -112,8 +114,8 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @since 3.0.1
 	 */
 	public Vector2(double direction) {
-		this.x = StrictMath.cos(direction);
-		this.y = StrictMath.sin(direction);
+		this.x = DeterministicMath.cos(direction);
+		this.y = DeterministicMath.sin(direction);
 	}
 	
 	/**
@@ -123,8 +125,8 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @return {@link Vector2}
 	 */
 	public static Vector2 create(double magnitude, double direction) {
-		double x = magnitude * StrictMath.cos(direction);
-		double y = magnitude * StrictMath.sin(direction);
+		double x = magnitude * DeterministicMath.cos(direction);
+		double y = magnitude * DeterministicMath.sin(direction);
 		return new Vector2(x, y);
 	}
 	
@@ -428,7 +430,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @return double angle in radians [-&pi;, &pi;]
 	 */
 	public double getDirection() {
-		return StrictMath.atan2(this.y, this.x);
+		return DeterministicMath.atan2(this.y, this.x);
 	}
 	
 	/**
@@ -439,8 +441,8 @@ public class Vector2 implements Copyable<Vector2> {
 	public Vector2 setDirection(double angle) {
 		//double magnitude = Math.hypot(this.x, this.y);
 		double magnitude = StrictMath.sqrt(this.x * this.x + this.y * this.y);
-		this.x = magnitude * StrictMath.cos(angle);
-		this.y = magnitude * StrictMath.sin(angle);
+		this.x = magnitude * DeterministicMath.cos(angle);
+		this.y = magnitude * DeterministicMath.sin(angle);
 		return this;
 	}
 	
@@ -730,7 +732,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @return {@link Vector2} this vector
 	 */
 	public Vector2 rotate(double theta) {
-		return this.rotate(StrictMath.cos(theta), StrictMath.sin(theta));
+		return this.rotate(DeterministicMath.cos(theta), DeterministicMath.sin(theta));
 	}
 	
 	/**
@@ -750,7 +752,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @since 3.4.0
 	 */
 	public Vector2 inverseRotate(double theta) {
-		return this.rotate(StrictMath.cos(theta), -StrictMath.sin(theta));
+		return this.rotate(DeterministicMath.cos(theta), -DeterministicMath.sin(theta));
 	}
 	
 	/**
@@ -790,7 +792,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @return {@link Vector2} this vector
 	 */
 	public Vector2 rotate(double theta, double x, double y) {
-		return this.rotate(StrictMath.cos(theta), StrictMath.sin(theta), x, y);
+		return this.rotate(DeterministicMath.cos(theta), DeterministicMath.sin(theta), x, y);
 	}
 	
 	/**
@@ -814,7 +816,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @since 3.4.0
 	 */
 	public Vector2 inverseRotate(double theta, double x, double y) {
-		return this.rotate(StrictMath.cos(theta), -StrictMath.sin(theta), x, y);
+		return this.rotate(DeterministicMath.cos(theta), -DeterministicMath.sin(theta), x, y);
 	}
 	
 	/**
@@ -963,7 +965,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @return angle in radians [-&pi;, &pi;]
 	 */
 	public double getAngleBetween(Vector2 vector) {
-		double a = StrictMath.atan2(vector.y, vector.x) - StrictMath.atan2(this.y, this.x);
+		double a = DeterministicMath.atan2(vector.y, vector.x) - DeterministicMath.atan2(this.y, this.x);
 		if (a > StrictMath.PI) return a - Geometry.TWO_PI;
 		if (a < -StrictMath.PI) return a + Geometry.TWO_PI;
 		return a;
@@ -978,7 +980,7 @@ public class Vector2 implements Copyable<Vector2> {
 	 * @since 3.4.0
 	 */
 	public double getAngleBetween(double otherAngle) {
-		double a = otherAngle - StrictMath.atan2(this.y, this.x);
+		double a = otherAngle - DeterministicMath.atan2(this.y, this.x);
 		if (a > StrictMath.PI) return a - Geometry.TWO_PI;
 		if (a < -StrictMath.PI) return a + Geometry.TWO_PI;
 		return a;

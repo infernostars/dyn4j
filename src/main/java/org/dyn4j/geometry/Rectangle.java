@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.DataContainer;
 import org.dyn4j.exception.ValueOutOfRangeException;
 
@@ -162,7 +164,7 @@ public class Rectangle extends Polygon implements Convex, Wound, Shape, Transfor
 		// we can get the rotation by comparing it to the positive x-axis
 		// since the normal vectors are rotated with the vertices when
 		// a shape is rotated
-		return StrictMath.atan2(this.normals[1].y, this.normals[1].x);
+		return DeterministicMath.atan2(this.normals[1].y, this.normals[1].x);
 	}
 	
 	/**

@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.Copyable;
 
 /**
@@ -117,7 +119,7 @@ public class Transform implements Transformable, Copyable<Transform> {
 	 */
 	@Override
 	public void rotate(double theta) {
-		this.rotate(StrictMath.cos(theta), StrictMath.sin(theta));
+		this.rotate(DeterministicMath.cos(theta), DeterministicMath.sin(theta));
 	}
 	
 	/* (non-Javadoc)
@@ -155,7 +157,7 @@ public class Transform implements Transformable, Copyable<Transform> {
 	 */
 	@Override
 	public void rotate(double theta, double x, double y) {
-		this.rotate(StrictMath.cos(theta), StrictMath.sin(theta), x, y);
+		this.rotate(DeterministicMath.cos(theta), DeterministicMath.sin(theta), x, y);
 	}
 	
 	/* (non-Javadoc)
@@ -531,7 +533,7 @@ public class Transform implements Transformable, Copyable<Transform> {
 	 */
 	public double getRotationAngle() {
 		// Copied from Rotation class; See there for more info
-		double acos = StrictMath.acos(this.cost);
+		double acos = DeterministicMath.acos(this.cost);
 		double angle = (this.sint >= 0)? acos: -acos;
 		return angle;
 	}
@@ -556,8 +558,8 @@ public class Transform implements Transformable, Copyable<Transform> {
 		double r = this.getRotationAngle();
 		
 		// get rid of the current rotation and rotate by the new theta
-		this.cost = StrictMath.cos(theta);
-		this.sint = StrictMath.sin(theta);
+		this.cost = DeterministicMath.cos(theta);
+		this.sint = DeterministicMath.sin(theta);
 		
 		// return the previous amount
 		return r;
@@ -652,8 +654,8 @@ public class Transform implements Transformable, Copyable<Transform> {
 		// this.rotate(a);
 		// this.translate(x, y);
 		
-		this.cost = StrictMath.cos(a);
-		this.sint = StrictMath.sin(a);
+		this.cost = DeterministicMath.cos(a);
+		this.sint = DeterministicMath.sin(a);
 		this.x   = x;
 		this.y   = y;
 	}
@@ -708,8 +710,8 @@ public class Transform implements Transformable, Copyable<Transform> {
 		// result.rotate(a);
 		// result.translate(x, y);
 		
-		result.cost = StrictMath.cos(a);
-		result.sint = StrictMath.sin(a);
+		result.cost = DeterministicMath.cos(a);
+		result.sint = DeterministicMath.sin(a);
 		result.x   = x;
 		result.y   = y;
 	}
@@ -722,8 +724,8 @@ public class Transform implements Transformable, Copyable<Transform> {
 	 */
 	private void rotateOnly(double theta) {
 		//perform rotation by theta but leave x and y intact
-		double cos = StrictMath.cos(theta);
-		double sin = StrictMath.sin(theta);
+		double cos = DeterministicMath.cos(theta);
+		double sin = DeterministicMath.sin(theta);
 		
 		double cost = Interval.clamp(cos * this.cost - sin * this.sint, -1.0, 1.0);
 		double sint = Interval.clamp(sin * this.cost + cos * this.sint, -1.0, 1.0);
@@ -823,7 +825,7 @@ public class Transform implements Transformable, Copyable<Transform> {
 		// the following performs the following calculations:
 		// tx.rotate(a);
 		// tx.translate(x, y);
-		Transform tx = new Transform(StrictMath.cos(a), StrictMath.sin(a), x, y);
+		Transform tx = new Transform(DeterministicMath.cos(a), DeterministicMath.sin(a), x, y);
 		return tx;
 	}
 }

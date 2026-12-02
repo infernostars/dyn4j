@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.DataContainer;
 import org.dyn4j.Epsilon;
 import org.dyn4j.exception.ValueOutOfRangeException;
@@ -436,7 +438,7 @@ public class Capsule extends AbstractShape implements Convex, Shape, Transformab
 	 * @return double the rotation in radians
 	 */
 	public double getRotationAngle() {
-		return StrictMath.atan2(this.localXAxis.y, this.localXAxis.x);
+		return DeterministicMath.atan2(this.localXAxis.y, this.localXAxis.x);
 	}
 	
 	/**

@@ -24,8 +24,8 @@
  */
 package org.dyn4j.collision.narrowphase;
 
+import java.util.Arrays;
 import java.util.List;
-import java.util.PriorityQueue;
 
 import org.dyn4j.geometry.Vector2;
 
@@ -46,8 +46,11 @@ final class ExpandingSimplex {
 	/** The winding direction of the simplex */
 	private final int winding;
 	
-	/** The priority queue of simplex edges */
-	private final PriorityQueue<ExpandingSimplexEdge> queue;
+	/** Self-contained deterministic binary min-heap of simplex edges */
+	private ExpandingSimplexEdge[] heap;
+
+	/** Number of edges currently in the heap */
+	private int heapSize;
 	
 	/**
 	 * Minimal constructor.
@@ -58,8 +61,9 @@ final class ExpandingSimplex {
 
 		// compute the winding
 		this.winding = this.getSimplexWinding(simplex);
-		// build the initial edge queue
-		this.queue = new PriorityQueue<ExpandingSimplexEdge>();
+		// build the initial edge heap (self-contained so tie-breaking is identical across JVM and TeaVM)
+		this.heap = new ExpandingSimplexEdge[StrictMath.max(11, size * 2)];
+		this.heapSize = 0;
 		
 		for (int i = 0; i < size; i++) {
 			// compute j
@@ -68,8 +72,55 @@ final class ExpandingSimplex {
 			Vector2 a = simplex.get(i);
 			Vector2 b = simplex.get(j);
 			// create the edge
-			this.queue.add(new ExpandingSimplexEdge(a, b, this.winding));
+			this.heapAdd(new ExpandingSimplexEdge(a, b, this.winding));
 		}
+	}
+
+	private void heapAdd(ExpandingSimplexEdge edge) {
+		int i = this.heapSize;
+		if (i >= this.heap.length) {
+			this.heap = Arrays.copyOf(this.heap, this.heap.length << 1);
+		}
+		this.heapSize = i + 1;
+		while (i > 0) {
+			int parent = (i - 1) >>> 1;
+			ExpandingSimplexEdge e = this.heap[parent];
+			if (edge.compareTo(e) >= 0) {
+				break;
+			}
+			this.heap[i] = e;
+			i = parent;
+		}
+		this.heap[i] = edge;
+	}
+
+	private ExpandingSimplexEdge heapPoll() {
+		if (this.heapSize == 0) {
+			return null;
+		}
+		ExpandingSimplexEdge result = this.heap[0];
+		int n = --this.heapSize;
+		ExpandingSimplexEdge x = this.heap[n];
+		this.heap[n] = null;
+		if (n > 0) {
+			int k = 0;
+			int half = n >>> 1;
+			while (k < half) {
+				int child = (k << 1) + 1;
+				ExpandingSimplexEdge c = this.heap[child];
+				int right = child + 1;
+				if (right < n && c.compareTo(this.heap[right]) > 0) {
+					c = this.heap[child = right];
+				}
+				if (x.compareTo(c) <= 0) {
+					break;
+				}
+				this.heap[k] = c;
+				k = child;
+			}
+			this.heap[k] = x;
+		}
+		return result;
 	}
 	
 	/**
@@ -118,7 +169,7 @@ final class ExpandingSimplex {
 	 * @return {@link ExpandingSimplexEdge} the closest edge to the origin
 	 */
 	public final ExpandingSimplexEdge getClosestEdge() {
-		return this.queue.peek(); // O(1)
+		return this.heapSize == 0 ? null : this.heap[0]; // O(1)
 	}
 	
 	/**
@@ -131,12 +182,12 @@ final class ExpandingSimplex {
 	 */
 	public final void expand(Vector2 point) {
 		// remove the edge we are splitting
-		ExpandingSimplexEdge edge = this.queue.poll(); // O(log n)
+		ExpandingSimplexEdge edge = this.heapPoll(); // O(log n)
 		// create two new edges
 		ExpandingSimplexEdge edge1 = new ExpandingSimplexEdge(edge.point1, point, this.winding);
 		ExpandingSimplexEdge edge2 = new ExpandingSimplexEdge(point, edge.point2, this.winding);
-		this.queue.add(edge1); // O(log n)
-		this.queue.add(edge2); // O(log n)
+		this.heapAdd(edge1); // O(log n)
+		this.heapAdd(edge2); // O(log n)
 	}
 	
 	/**
@@ -145,7 +196,7 @@ final class ExpandingSimplex {
 	 * @return int
 	 */
 	public final int size() {
-		return this.queue.size();
+		return this.heapSize;
 	}
 	
 	/* (non-Javadoc)
@@ -154,13 +205,12 @@ final class ExpandingSimplex {
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("[");
-		int i = 0;
-		for (ExpandingSimplexEdge edge : this.queue) {
+		for (int i = 0; i < this.heapSize; i++) {
 			if (i != 0) sb.append(",");
+			ExpandingSimplexEdge edge = this.heap[i];
 			sb.append(edge.point1)
 			  .append("=")
 			  .append(edge.distance);
-			i++;
 		}
 		sb.append("]");
 		return sb.toString();

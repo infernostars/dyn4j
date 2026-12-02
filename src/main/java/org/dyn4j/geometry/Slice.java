@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.DataContainer;
 import org.dyn4j.exception.ValueOutOfRangeException;
 
@@ -74,8 +76,8 @@ public class Slice extends AbstractShape implements Convex, Shape, Transformable
 		this.alpha = theta * 0.5;
 		
 		// compute the triangular section of the pie (and cache cos(alpha))
-		double x = radius * (this.cosAlpha = StrictMath.cos(this.alpha));
-		double y = radius * StrictMath.sin(this.alpha);
+		double x = radius * (this.cosAlpha = DeterministicMath.cos(this.alpha));
+		double y = radius * DeterministicMath.sin(this.alpha);
 		this.vertices = new Vector2[] {
 			// the origin
 			new Vector2(),
@@ -105,7 +107,7 @@ public class Slice extends AbstractShape implements Convex, Shape, Transformable
 	 * @throws IllegalArgumentException throw if 1) radius is less than or equal to zero or 2) theta is less than or equal to zero or 3) theta is greater than 180 degrees
 	 */
 	public Slice(double radius, double theta) {
-		this(validate(radius, theta), radius, theta, new Vector2(2.0 * radius * StrictMath.sin(theta * 0.5) / (1.5 * theta), 0));
+		this(validate(radius, theta), radius, theta, new Vector2(2.0 * radius * DeterministicMath.sin(theta * 0.5) / (1.5 * theta), 0));
 	}
 
 	/**
@@ -386,7 +388,7 @@ public class Slice extends AbstractShape implements Convex, Shape, Transformable
 		double r2 = this.sliceRadius * this.sliceRadius;
 		double m = density * r2 * this.alpha;
 		// inertia about z: http://www.efunda.com/math/areas/CircularSection.cfm
-		double sina = StrictMath.sin(this.alpha);
+		double sina = DeterministicMath.sin(this.alpha);
 		double I = density * (1.0 / 18.0 * r2 * r2 * (9.0 * this.alpha * this.alpha - 8.0 * sina * sina) / this.alpha);
 		return new Mass(this.center, m, I);
 	}

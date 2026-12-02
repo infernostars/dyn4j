@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.DataContainer;
 import org.dyn4j.exception.ValueOutOfRangeException;
 
@@ -504,9 +506,9 @@ public class HalfEllipse extends AbstractShape implements Convex, Shape, Transfo
 		// compute the y coordinate of the point on the evolute at p.x
 		// ey = ((b^2 - a^2)^2/3 - (ax)^2/3)^3/2 / b
 		final double ab = (b * b - a * a);
-		final double ab2r3 = StrictMath.cbrt(ab * ab);
+		final double ab2r3 = DeterministicMath.cbrt(ab * ab);
 		final double ax = a * p.x;
-		final double ax2r3 = StrictMath.cbrt(ax * ax);
+		final double ax2r3 = DeterministicMath.cbrt(ax * ax);
 		double top = ab2r3 - ax2r3;
 		
 		if (top < 0) {
@@ -534,8 +536,8 @@ public class HalfEllipse extends AbstractShape implements Convex, Shape, Transfo
 		
 		// compute the slope of the evolute at x
 		// m = -a^2/3 * sqrt((b^2 - a^2)^2/3 - (ax)^2/3) / (bx^1/3)
-		final double xr3 = StrictMath.cbrt(p.x);
-		final double a2r3 = StrictMath.cbrt(a * a);
+		final double xr3 = DeterministicMath.cbrt(p.x);
+		final double a2r3 = DeterministicMath.cbrt(a * a);
 		final double m = (-a2r3 * top) / (b * xr3);
 		
 		// then compute the ellipse intersect of m, ex, and ey

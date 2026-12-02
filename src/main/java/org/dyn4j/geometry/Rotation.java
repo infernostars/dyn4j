@@ -24,6 +24,8 @@
  */
 package org.dyn4j.geometry;
 
+import org.dyn4j.DeterministicMath;
+
 import org.dyn4j.Copyable;
 import org.dyn4j.Epsilon;
 
@@ -229,8 +231,8 @@ public class Rotation implements Copyable<Rotation> {
 	 * @param angle the angle in radians
 	 */
 	public Rotation(double angle) {
-		this.cost = StrictMath.cos(angle);
-		this.sint = StrictMath.sin(angle);
+		this.cost = DeterministicMath.cos(angle);
+		this.sint = DeterministicMath.sin(angle);
 	}
 	
 	/* (non-Javadoc)
@@ -299,7 +301,7 @@ public class Rotation implements Copyable<Rotation> {
 	 * @return boolean
 	 */
 	public boolean equals(double angle) {
-		return this.cost == StrictMath.cos(angle) && this.sint == StrictMath.sin(angle);
+		return this.cost == DeterministicMath.cos(angle) && this.sint == DeterministicMath.sin(angle);
 	}
 	
 	/**
@@ -310,7 +312,7 @@ public class Rotation implements Copyable<Rotation> {
 	 * @return boolean
 	 */
 	public boolean equals(double angle, double error) {
-		return StrictMath.abs(this.cost - StrictMath.cos(angle)) < error && StrictMath.abs(this.sint - StrictMath.sin(angle)) < error;
+		return StrictMath.abs(this.cost - DeterministicMath.cos(angle)) < error && StrictMath.abs(this.sint - DeterministicMath.sin(angle)) < error;
 	}
 	
 	/* (non-Javadoc)
@@ -354,8 +356,8 @@ public class Rotation implements Copyable<Rotation> {
 	 * @return {@link Rotation} this rotation
 	 */
 	public Rotation set(double angle) {
-		this.cost = StrictMath.cos(angle);
-		this.sint = StrictMath.sin(angle);
+		this.cost = DeterministicMath.cos(angle);
+		this.sint = DeterministicMath.sin(angle);
 		return this;
 	}
 	
@@ -390,7 +392,7 @@ public class Rotation implements Copyable<Rotation> {
 		// Apart from being quite faster this is also more precise
 		// (see the documentation of Math.acos and Math.atan2)
 		double cost = Interval.clamp(this.cost, -1.0, 1.0);
-		double acos = StrictMath.acos(cost);
+		double acos = DeterministicMath.acos(cost);
 		double angle = (this.sint >= 0)? acos: -acos;
 		return angle;
 	}
@@ -651,7 +653,7 @@ public class Rotation implements Copyable<Rotation> {
 	 * @return {@link Rotation}
 	 */
 	public Rotation rotate(double angle) {
-		return this.rotate(StrictMath.cos(angle), StrictMath.sin(angle));
+		return this.rotate(DeterministicMath.cos(angle), DeterministicMath.sin(angle));
 	}
 	
 	/**
@@ -660,7 +662,7 @@ public class Rotation implements Copyable<Rotation> {
 	 * @return {@link Rotation}
 	 */
 	public Rotation getRotated(double angle) {
-		return this.getRotated(StrictMath.cos(angle), StrictMath.sin(angle));
+		return this.getRotated(DeterministicMath.cos(angle), DeterministicMath.sin(angle));
 	}
 	
 	/**
