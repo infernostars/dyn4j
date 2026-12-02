@@ -1,0 +1,97 @@
+name: CI & Cross-Platform Determinism
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-digest:
+    name: ${{ matrix.os }} / JDK ${{ matrix.java }} (${{ matrix.distribution }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        java: ['17', '21']
+        distribution: [temurin]
+        include:
+          - os: ubuntu-latest
+            java: '21'
+            distribution: zulu
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }} (${{ matrix.distribution }})
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: ${{ matrix.distribution }}
+          cache: maven
+
+      - name: Run full test suite
+        run: mvn -B test
+
+      - name: Compute bit-exact determinism digest
+        shell: bash
+        run: |
+          CP="target/classes:target/test-classes"
+          if [[ "${RUNNER_OS}" == "Windows" ]]; then
+            CP="target/classes;target/test-classes"
+          fi
+          DIGEST=$(java -cp "${CP}" org.dyn4j.DeterminismTest 0 | tr -d '\r\n')
+          DIGEST_PERTURBED=$(java -cp "${CP}" org.dyn4j.DeterminismTest 1021 | tr -d '\r\n')
+          echo "Digest (0):    ${DIGEST}"
+          echo "Digest (1021): ${DIGEST_PERTURBED}"
+          if [[ "${DIGEST}" != "${DIGEST_PERTURBED}" ]]; then
+            echo "::error::In-runner digest mismatch: ${DIGEST} != ${DIGEST_PERTURBED}"
+            exit 1
+          fi
+          mkdir -p digests
+          LABEL="${{ matrix.os }}-jdk${{ matrix.java }}-${{ matrix.distribution }}"
+          printf "%s\n" "${DIGEST}" > "digests/${LABEL}.txt"
+
+      - name: Upload digest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.os }}-jdk${{ matrix.java }}-${{ matrix.distribution }}
+          path: digests/*.txt
+          retention-days: 7
+
+  verify-cross-platform-determinism:
+    name: Verify identical bit-digests across all runners
+    needs: test-and-digest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all runner digests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*
+          path: all-digests
+          merge-multiple: true
+
+      - name: Compare bit-digests across all OSes, architectures, and JDKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== Runner Digests ==="
+          EXPECTED=""
+          COUNT=0
+          for f in all-digests/*.txt; do
+            VALUE=$(tr -d '\r\n' < "$f")
+            printf "  %-42s %s\n" "$(basename "$f" .txt)" "${VALUE}"
+            if [[ -z "${EXPECTED}" ]]; then
+              EXPECTED="${VALUE}"
+            elif [[ "${VALUE}" != "${EXPECTED}" ]]; then
+              echo "::error::Cross-platform determinism mismatch in $(basename "$f"): got ${VALUE}, expected ${EXPECTED}"
+              exit 1
+            fi
+            COUNT=$((COUNT + 1))
+          done
+          if [[ "${COUNT}" -lt 2 ]]; then
+            echo "::error::Expected at least 2 runner digests, found ${COUNT}"
+            exit 1
+          fi
+          echo "All ${COUNT} runners produced bit-identical digest: ${EXPECTED}"
